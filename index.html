@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Expense Tracker</title>
+    </head>
+    <body>
+        <h1>Expense Tracker</h1>
+
+        <label>Expense Title:</label><br>
+        <input type="text" id="titleInput" placeholder="Enter expense title">
+
+        <br><br>
+
+        <label>Amount:</label><br>
+        <input type="number" id="amountInput" placeholder="Enter amount">
+
+        <br><br>
+
+        <label>Category:</label><br>
+        <input type="text" id="categoryInput" placeholder="Enter category">
+
+        <br><br>
+
+        <button id="addExpenseBtn">Add Expense</button>
+
+        <h2>Expenses</h2>
+        <ul id="expenseList"></ul>
+
+        <h2>Total Spending</h2>
+        <p id="totalText">$0</p>
+
+        <script>
+            const titleInput = document.getElementById("titleInput");
+            const amountInput = document.getElementById("amountInput");
+            const categoryInput = document.getElementById("categoryInput");
+
+            const addExpenseBtn = document.getElementById("addExpenseBtn");
+
+            const expenseList = document.getElementById("expenseList");
+            const totalText = document.getElementById("totalText");
+
+            addExpenseBtn.addEventListener("click", async function () {
+                const title = titleInput.value;
+                const amount = Number(amountInput.value);
+                const category = categoryInput.value;
+
+                await fetch("/expenses", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        id: Date.now(),
+                        title: title,
+                        amount: amount,
+                        category: category
+                    })
+                });
+
+                const expensesResponse = await fetch("/expenses");
+                const expensesData = await expensesResponse.json();
+
+                expenseList.innerHTML = "";
+
+                for (let i = 0; i < expensesData.expenses.length; i++) {
+                    const expense = expensesData.expenses[i];
+
+                    const li = document.createElement("li");
+                    li.textContent =
+                        expense.title +
+                        " - $" +
+                        expense.amount +
+                        " - " +
+                        expense.category;
+
+                    expenseList.appendChild(li);
+                }
+
+                const totalResponse = await fetch("/total");
+                const totalData = await totalResponse.json();
+
+                totalText.textContent = "$" + totalData.total;
+
+                titleInput.value = "";
+                amountInput.value = "";
+                categoryInput.value = "";
+            });
+        </script>
+    </body>
+</html>
